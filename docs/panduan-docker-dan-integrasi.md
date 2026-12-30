@@ -128,7 +128,7 @@ Proses bootstrap di `server/db/bootstrap-awal.ts` bersifat **idempoten**: bila P
 
 ---
 
-## 4. Tiga Topologi Deployment
+## 4. Empat Topologi Deployment
 
 ### Topologi A — Langsung / Jaringan Lokal (HTTP)
 
@@ -202,6 +202,30 @@ Cocok untuk server di belakang NAT kampus atau jaringan tanpa IP publik.
    ```bash
    docker compose --profile tunnel up -d --build
    ```
+
+### Topologi D — Server Bersama dengan Reverse Proxy atau Tunnel di Host
+
+Cocok untuk server yang menjalankan banyak aplikasi dan sudah memiliki tunnel sendiri. Biarkan profil `caddy` dan `tunnel` nonaktif.
+
+1. Atur di `.env`:
+   ```env
+   APP_BIND_HOST=127.0.0.1
+   APP_PORT=8170
+   PUBLIC_BASE_URL=https://simpatik.kampus.ac.id
+   ```
+2. Jalankan `docker compose -p simpatik-prod up -d --build`, lalu arahkan proxy atau tunnel host ke `http://localhost:8170`.
+3. Bila muncul galat `all predefined address pools have been fully subnetted`, isi `DOCKER_SUBNET` dengan blok yang belum dipakai (mis. `10.213.70.0/28`) dan sertakan override subnet:
+   ```bash
+   docker compose -p simpatik-prod -f docker-compose.yml -f docker-compose.subnet.yml up -d --build
+   ```
+
+### Demo Statis (Data Anonim, Tanpa Database)
+
+```bash
+docker compose -p simpatik-demo -f docker-compose.demo.yml up -d --build
+```
+
+Demo tersedia di `http://127.0.0.1:8171` (ubah lewat `DEMO_PORT`) dan tidak terhubung ke data produksi.
 
 ---
 

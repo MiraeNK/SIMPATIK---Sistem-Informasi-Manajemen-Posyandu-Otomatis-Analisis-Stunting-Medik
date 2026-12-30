@@ -38,3 +38,13 @@ docs/*.pdf
 
 # Cadangan data kesehatan lokal; tidak boleh masuk Git.
 /.backup-data/
+
+# Backup database (data pribadi & kesehatan balita); tidak boleh masuk Git.
+/db/
+/backup/
+*.dump
+
+# Runner dan panduan khusus server lab; disalin manual ke server.
+/run.sh
+/run.bat
+/PANDUAN-SERVER-LAB.md

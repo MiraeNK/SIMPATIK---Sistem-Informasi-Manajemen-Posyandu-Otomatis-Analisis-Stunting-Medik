@@ -11,6 +11,13 @@ ARG VITE_ALAMAT_PUBLIK=""
 ENV VITE_ALAMAT_PUBLIK=${VITE_ALAMAT_PUBLIK}
 RUN npm run build
 
+# Demo statis berdata anonim (target `demo`, dipakai docker-compose.demo.yml).
+FROM client-build AS demo-build
+RUN npm run demo:build
+
+FROM nginx:1.28-alpine AS demo
+COPY --from=demo-build /src/client/dist-demo /usr/share/nginx/html
+
 FROM node:24-alpine AS server-deps
 WORKDIR /src/server
 COPY server/package.json server/package-lock.json ./

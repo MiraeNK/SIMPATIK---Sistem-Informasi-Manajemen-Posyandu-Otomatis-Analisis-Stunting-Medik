@@ -1,0 +1,11 @@
+# Override opsional untuk host yang kehabisan subnet bawaan Docker
+# ("all predefined address pools have been fully subnetted").
+# Isi DOCKER_SUBNET di .env dengan blok kecil yang belum dipakai, mis. 10.213.70.0/28:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.subnet.yml up -d --build
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DOCKER_SUBNET:?isi DOCKER_SUBNET di .env}

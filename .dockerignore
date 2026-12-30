@@ -18,3 +18,11 @@ docs/gambar
 docs/design
 archive-fitur
 *.log
+
+# Data pribadi dan berkas operasional host, bukan bagian image.
+db
+backup
+*.dump
+run.sh
+run.bat
+PANDUAN-SERVER-LAB.md

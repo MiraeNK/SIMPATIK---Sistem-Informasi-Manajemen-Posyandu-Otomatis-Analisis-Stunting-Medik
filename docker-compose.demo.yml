@@ -1,0 +1,20 @@
+# Demo statis SIMPATIK: data contoh teranonimisasi di browser, tanpa API dan tanpa database.
+# Terpisah penuh dari stack produksi, jadi tidak pernah menyentuh data nyata.
+#
+#   docker compose -p simpatik-demo -f docker-compose.demo.yml up -d --build
+
+services:
+  demo:
+    build:
+      context: .
+      target: demo
+    restart: unless-stopped
+    # Satu container statis: cukup bridge bawaan, tidak menghabiskan jatah subnet Docker.
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-8171}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
