@@ -1,12 +1,12 @@
 # Pemindahan web/API ke VM — 23 Oktober 2026
 
-Target SSH: hafizh@100.127.247.109 (ubuntu-headless-daffa). IP tersebut privat Tailscale. Jalur publik memakai Cloudflare Quick Tunnel; URL aktif: https://tile-hopes-dec-wisconsin.trycloudflare.com/ ; REST API: https://tile-hopes-dec-wisconsin.trycloudflare.com/api/v1.
+Target SSH: `<user-vm>@<ip-tailscale>` (`<hostname-vm>`). IP tersebut privat Tailscale. Jalur publik saat itu memakai Cloudflare Quick Tunnel sementara (`<url-quick-tunnel>`); REST API: `<url-quick-tunnel>/api/v1`.
 
 ## Lokasi dan batas perubahan
 
-- Sumber: clone GitHub branch development ke /home/hafizh/simpatik.
-- Node.js 24: /home/hafizh/simpatik-runtime/node; unduhan resmi diverifikasi SHA-256.
-- Rahasia: /home/hafizh/.config/simpatik/server.env, hak akses 600; dikirim melalui SSH, tidak melalui Git/APK.
+- Sumber: clone GitHub branch `development` (sebelum konsolidasi ke `main`) ke `/home/<user-vm>/simpatik`.
+- Node.js 24: `/home/<user-vm>/simpatik-runtime/node`; unduhan resmi diverifikasi SHA-256.
+- Rahasia: `/home/<user-vm>/.config/simpatik/server.env`, hak akses 600; dikirim melalui SSH, tidak melalui Git/APK.
 - Unit: deploy/linux/simpatik.service dan simpatik-tunnel.service, dipasang ke /etc/systemd/system/.
 - Express melayani hasil build client/dist dan /api pada satu origin, terikat 127.0.0.1:4321.
 - Database tetap Supabase yang sama. Pemindahan host tidak menjalankan seed, reset antrean, atau mengubah kata sandi.

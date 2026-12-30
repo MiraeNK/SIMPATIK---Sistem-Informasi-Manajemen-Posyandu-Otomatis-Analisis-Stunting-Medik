@@ -8,28 +8,24 @@ mengikuti `DATABASE_URL` yang dipasang pada host—misalnya PostgreSQL Supabase.
 ## Persiapan PC host
 
 Pastikan PC punya Git, Node.js **24 atau lebih baru**, npm, dan akses ke database
-yang dipakai aplikasi. Clone branch `development`:
+yang dipakai aplikasi. Clone branch `main`:
 
 ```powershell
-git clone --branch development https://github.com/khairuonwork/kkn_posyandu_tulip.git
-Set-Location .\kkn_posyandu_tulip
+git clone --branch main https://github.com/MiraeNK/SIMPATIK---Sistem-Informasi-Manajemen-Posyandu-Otomatis-Analisis-Stunting-Medik.git simpatik
+Set-Location .\simpatik
 npm --prefix server ci
 npm --prefix client ci
 ```
 
-Buat `server/.env` secara lokal. Untuk database Supabase, jalankan helper dan
-masukkan password database saat diminta (input disembunyikan):
+Buat `server/.env` secara lokal. Untuk database Supabase, jalankan helper dengan `<project-ref>` proyek Anda dan masukkan password database saat diminta (input disembunyikan):
 
 ```powershell
-node scripts\buat-env-supabase.cjs
+node scripts\buat-env-supabase.cjs <project-ref>
 ```
 
 Jangan commit atau mengirim `server/.env`. Pastikan `DATABASE_URL` menunjuk ke
 database yang memang akan digunakan. Jangan jalankan migrasi terhadap database
-live hanya untuk menyalakan server. Fitur antrean bersama tablet dan pemanggilan KMS
-membutuhkan migrasi sampai `034`; pembatas percobaan masuk menyimpan hitungannya
-di tabel `percobaan_masuk` dari migrasi `039`. Tanpa tabel itu server tetap
-menyala, mencatat peringatan `[Batas Masuk]`, dan hitungan hilang setiap restart.
+live hanya untuk menyalakan server. Fitur antrean bersama tablet dan pemanggilan KMS membutuhkan migrasi hingga `042` (termasuk tabel `percobaan_masuk` dari migrasi `039` dan penutupan akses Data API Supabase dari migrasi `040`). Tanpa tabel `percobaan_masuk` server tetap menyala, mencatat peringatan `[Batas Masuk]`, dan hitungan hilang setiap restart.
 Tinjau file SQL dan pastikan cadangan database
 tersedia terlebih dahulu; baru jalankan perintah berikut dari akar repo untuk
 database yang memang dituju:

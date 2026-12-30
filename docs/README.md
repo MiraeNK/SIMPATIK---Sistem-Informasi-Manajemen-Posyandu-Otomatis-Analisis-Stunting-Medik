@@ -4,11 +4,25 @@
 |---|---|
 | **Jenis** | Orientasi — peta dokumentasi |
 | **Status** | hidup |
-| **Perubahan berarti terakhir** | 13 November 2026 |
+| **Perubahan berarti terakhir** | 30 Desember 2026 |
 
 **SIMPATIK Posyandu** — sistem pencatatan, pemantauan, dan pelaporan status gizi balita Posyandu Tulip RW 18, Kelurahan Citeureup.
 
 Halaman ini memberi tahu **mana yang perlu dibaca dan mana yang tidak**.
+
+---
+
+## Mulai dari sini untuk Integrasi Server & Dosen
+
+Jika Anda menerima repositori ini untuk memasang, mengintegrasikan ke domain baru, atau melanjutkan pengembangan sistem, baca berurutan:
+
+| Urutan | Dokumen | Menjawab & Menjelaskan |
+|---|---|---|
+| 1 | **[Panduan Docker & Integrasi Server](panduan-docker-dan-integrasi.md)** | Deploy satu perintah Docker Compose, variabel `.env`, HTTPS Caddy/Nginx/Tunnel, ganti domain, backup/restore. |
+| 2 | **[Kontrak REST API (v3.0)](SIMPATIK_Posyandu_REST_API_Contract.md)** | Spesifikasi lengkap seluruh endpoint aktif, auto-discovery `GET /api/v1/info`, auth/RBAC, dan alur request. |
+| 3 | **[Handover arsitektur](arsitektur-sistem-handover.md)** | Gambaran arsitektur sistem, lapisan kode, keamanan, dan operasional. |
+| 4 | **[Basis Data](database.md)** | Skema tabel PostgreSQL dan relasinya (migrasi `001`–`042`). |
+| 5 | **[Komponen web](SIMPATIK_Posyandu_Web_Components.md)** | Peta komponen modular frontend dan integrasinya ke API. |
 
 ---
 
@@ -18,9 +32,8 @@ Dokumen berikut melengkapi rujukan utama. Periksa implementasi ketika rincian be
 
 | Dokumen | Format Dokumen | Menjawab & Menjelaskan |
 |---|---|---|
-| **[Handover arsitektur](arsitektur-sistem-handover.md)** | Markdown | Gambaran arsitektur dan operasional untuk serah terima. |
-| **[Kontrak REST API](SIMPATIK_Posyandu_REST_API_Contract.md)** | Markdown | Rincian endpoint dan payload; lihat juga [ringkasan API](api/portal-v1.md). |
-| **[Komponen web](SIMPATIK_Posyandu_Web_Components.md)** | Markdown | Peta komponen dan hubungan ke API. |
+| **[Ringkasan API Portal](api/portal-v1.md)** | Markdown | Ringkasan perilaku detail endpoint inti dan kontrak historis. |
+| **[Panduan serah-terima server](panduan-serah-terima-server.md)** | Markdown | Panduan operasional host/API non-Docker dan praktik keamanan. |
 
 ---
 

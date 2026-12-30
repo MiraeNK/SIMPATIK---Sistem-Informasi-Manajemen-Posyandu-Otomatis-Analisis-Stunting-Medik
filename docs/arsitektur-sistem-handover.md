@@ -62,7 +62,7 @@ Sistem ini dibangun berdasarkan 5 prinsip integritas data fundamental:
         | (Jaringan Lokal)                                      | (Koneksi Internet)
         v                                                       v
 [ Server Fisik Posyandu / Mini PC ]                     [ Cloudflare Zero-Trust Tunnel ]
-  - Node.js 24 + Express 5 Core                           - *.trycloudflare.com / Domain
+  - Node.js 24 + Express 5 Core                           - <domain-publik> / Reverse Proxy
   - PostgreSQL 16+ Database                                     |
   - Vite React 19 Frontend Web Portal                           v
         |                                       [ Laptop Bidan / Dokter / Pengurus RW ]
@@ -555,7 +555,7 @@ Sistem menyertakan validasi level basis data dan middleware:
 - **Superadmin Immunity:** Akun superadmin global dilindungi dari mutasi yang tidak disengaja.
 
 ### 7.3 Jejak Audit Kriptografis (Change Data Capture)
-Setiap mutasi `INSERT`, `UPDATE`, `DELETE` pada tabel kritis tercatat di `audit_log`:
+Setiap mutasi `INSERT`, `UPDATE`, `DELETE` pada tabel kritis tercatat di `audit`:
 - Perekaman identitas username, IP client, dan timestamp mikrodetik.
 - Penyimpanan payload `data_sebelum` dan `data_sesudah` dalam format JSONB.
 - Pergantian kata sandi dicatat peristiwanya tanpa pernah membocorkan string password atau hash.
@@ -563,6 +563,9 @@ Setiap mutasi `INSERT`, `UPDATE`, `DELETE` pada tabel kritis tercatat di `audit_
 ---
 
 ## BAB 8: PANDUAN OPERASIONAL, MIGRASI & RUNBOOK PEMELIHARAAN
+
+### 8.0 Deployment Docker Compose (Direkomendasikan)
+Untuk pemasangan pada server baru, gunakan paket Docker Compose di akar repo (`docker compose up -d --build`) yang sudah mencakup PostgreSQL 17, migrasi otomatis (`001`–`042`), standar WHO LMS, bootstrap admin awal, REST API, Web Portal, serta profil opsional `caddy` (HTTPS otomatis) dan `tunnel` (Cloudflare Named Tunnel). Lihat rincian lengkapnya di **[Panduan Docker & Integrasi Server](panduan-docker-dan-integrasi.md)**.
 
 ### 8.1 Manajemen Layanan Produksi (Systemd Service)
 Pada server produksi Ubuntu/Debian, aplikasi dijalankan di bawah systemd unit `simpatik-user.service`:

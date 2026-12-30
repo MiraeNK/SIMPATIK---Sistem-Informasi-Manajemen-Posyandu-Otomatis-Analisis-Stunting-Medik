@@ -42,7 +42,7 @@ Frontend SIMPATIK Posyandu dibangun menggunakan teknologi web modern berorientas
 
 ## BAB 2: SISTEM NAVIGASI & ROUTER HASH TANPA KETERGANTUNGAN EKSTERNAL
 
-Aplikasi menggunakan sistem router kustom berbasis URL Hash (`window.location.hash`) di dalam file [`client/src/lib/nav.tsx`](file:///C:/Users/Husaini/Workspace/01.%20Projects/KKN%20POLMAN%202026/3.%20Development/kkn_posyandu_tulip/client/src/lib/nav.tsx) dan [`client/src/app-shell.tsx`](file:///C:/Users/Husaini/Workspace/01.%20Projects/KKN%20POLMAN%202026/3.%20Development/kkn_posyandu_tulip/client/src/app-shell.tsx).
+Aplikasi menggunakan sistem router kustom berbasis URL Hash (`window.location.hash`) di dalam file [`client/src/lib/nav.tsx`](../client/src/lib/nav.tsx) dan [`client/src/app-shell.tsx`](../client/src/app-shell.tsx).
 
 ### 2.1 Skema Alamat & Pemetaan Rute (Route Mapping)
 
@@ -363,14 +363,14 @@ Tabel berikut adalah acuan lengkap bagi pengembang untuk mengetahui fungsi hook 
 Bagi pengembang yang akan melanjutkan atau memelihara frontend SIMPATIK Posyandu, berikut adalah pedoman praktis (*best practices*):
 
 1. **Menambah Halaman Baru:**
-   - Tambahkan nama rute baru pada union type `Rute` di [`client/src/app-shell.tsx`](file:///C:/Users/Husaini/Workspace/01.%20Projects/KKN%20POLMAN%202026/3.%20Development/kkn_posyandu_tulip/client/src/app-shell.tsx).
+   - Tambahkan nama rute baru pada union type `Rute` di [`client/src/app-shell.tsx`](../client/src/app-shell.tsx).
    - Daftarkan pola parsing URL pada fungsi `bacaRute(alamat: string)`.
    - Tetapkan hak akses peran pada fungsi `boleh(rute: Rute, peran: Peran)`.
    - Buat direktori halaman baru di bawah `client/src/pages/<nama_halaman>/` dengan arsitektur modular (`index.tsx` sebagai orchestrator, `tipe.ts` sebagai kontrak, dan sub-komponen terisolasi).
-   - Hubungkan rute tersebut pada switch router di [`client/src/layar.tsx`](file:///C:/Users/Husaini/Workspace/01.%20Projects/KKN%20POLMAN%202026/3.%20Development/kkn_posyandu_tulip/client/src/layar.tsx).
+   - Hubungkan rute tersebut pada switch router di [`client/src/layar.tsx`](../client/src/layar.tsx).
 
 2. **Menambah Komponen Dialog atau Modal:**
-   - Selalu bungkus menggunakan komponen `<Dialog>` dari [`client/src/components/dialog.tsx`](file:///C:/Users/Husaini/Workspace/01.%20Projects/KKN%20POLMAN%202026/3.%20Development/kkn_posyandu_tulip/client/src/components/dialog.tsx).
+   - Selalu bungkus menggunakan komponen `<Dialog>` dari [`client/src/components/dialog.tsx`](../client/src/components/dialog.tsx).
    - Simpan state `terbuka: boolean` di komponen orchestrator dan kirimkan callback `onTutup: () => void`.
    - Definisikan tipe form data di file `tipe.ts`.
 

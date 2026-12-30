@@ -11,7 +11,7 @@ Unit pengguna tersedia pada `deploy/linux/simpatik-user.service` dan dipasang ke
 `~/.config/systemd/user/simpatik-user.service`.
 
 ```sh
-loginctl enable-linger hafizh
+loginctl enable-linger <user-vm>
 systemctl --user daemon-reload
 systemctl --user enable --now simpatik-user.service
 systemctl --user status simpatik-user.service

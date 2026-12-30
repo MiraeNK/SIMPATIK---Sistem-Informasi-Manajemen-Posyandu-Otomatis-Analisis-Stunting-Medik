@@ -2,7 +2,7 @@
 
 Panduan ini untuk tim yang menyiapkan, menjalankan, dan memelihara REST API SIMPATIK. Server aplikasi adalah satu-satunya jalur dari website dan Android menuju PostgreSQL; kredensial database hanya berada di lingkungan server.
 
-Untuk migrasi dan uji pemanggilan per meja, lihat [Panduan antrean KMS](panduan-antrean-kms.md). Periksa target database dan siapkan cadangan sebelum menjalankan migrasi pada lingkungan operasional.
+Untuk pemasangan baru berbasis kontainer (PostgreSQL + migrasi + WHO LMS + API + Web Portal + opsi HTTPS Caddy/Tunnel dalam satu perintah), lihat **[Panduan Docker dan integrasi server](panduan-docker-dan-integrasi.md)**. Untuk migrasi dan uji pemanggilan per meja, lihat [Panduan antrean KMS](panduan-antrean-kms.md). Periksa target database dan siapkan cadangan sebelum menjalankan migrasi pada lingkungan operasional.
 
 ## Peta komponen
 
@@ -39,7 +39,7 @@ Contoh pemisahan laporan: `http/laporan-controller.ts` → `services/laporan-ser
 ## Menyiapkan host
 
 1. Pasang Git, Node.js 24+, npm, dan akses jaringan ke PostgreSQL.
-2. Clone branch yang disepakati tim (saat ini `development`) dan pasang dependensi dengan `npm --prefix server ci` serta `npm --prefix client ci`.
+2. Clone branch `main` dan pasang dependensi dengan `npm --prefix server ci` serta `npm --prefix client ci`.
 3. Buat `server/.env` dari `server/.env.example` atau gunakan `scripts/buat-env-supabase.cjs`. Isikan `DATABASE_URL` dan nilai lokal lain yang diwajibkan. Jangan menyalin kredensial ke frontend, APK, dokumen, tiket, atau log.
 4. Verifikasi koneksi dengan `npm --prefix server run db:verify`.
    - Disarankan: verifikasi sertifikat TLS Supabase. Unduh CA dari Dashboard → Database → SSL Configuration, simpan di luar repo, lalu tambahkan `?sslmode=verify-full&sslrootcert=<path-ke-CA>` pada `DATABASE_URL` (template di `scripts/buat-env-supabase.cjs`). Setelah koneksi berhasil, aktifkan **Enforce SSL** di dashboard yang sama.
@@ -66,7 +66,7 @@ npm --prefix client run lint:check
 npm --prefix client run build
 ```
 
-Health check API: `GET /api/v1/kesehatan` harus menjawab `status: siap` dan `database: terhubung`. Endpoint ini tidak boleh mengembalikan DSN atau secret. Cek juga login, satu endpoint baca, satu endpoint tulis yang aman di lingkungan QA, sinkronisasi Android, dan export laporan sesuai peran.
+Health check API: `GET /api/v1/kesehatan` harus menjawab `status: siap` dan `database: terhubung`. Endpoint ini tidak boleh mengembalikan DSN atau secret. Gunakan `GET /api/v1/info` untuk memverifikasi `baseUrl`, `apiBaseUrl`, dan daftar endpoint aktif setelah berpindah domain. Cek juga login, satu endpoint baca, satu endpoint tulis yang aman di lingkungan QA, sinkronisasi Android, dan export laporan sesuai peran.
 
 Port bawaan API `4321` di loopback (`127.0.0.1`); untuk LAN, skrip QA mengikat host ke antarmuka jaringan. Jangan menjalankan dua instance pada port yang sama. `EADDRINUSE` berarti port telah dipakai—identifikasi proses sebelum mengubah atau menghentikannya.
 
