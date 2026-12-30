@@ -26,10 +26,10 @@ import { ruteSasaran } from "./sasaran-controller.ts";
 import { ruteSop } from "./sop-controller.ts";
 import { ruteCluster } from "./cluster-controller.ts";
 import { rutePerangkat } from './perangkat-controller.ts';
-import { muatKonfigurasi } from "../config.ts";
+import { deteksiBaseUrl, muatKonfigurasi } from "../config.ts";
 import type { KonfigurasiServer } from "../config.ts";
 import { rutePelatihan } from './pelatihan-controller.ts';
-import { ruteAplikasi } from "./aplikasi-controller.ts";
+import { daftarServerPublik, ruteAplikasi } from "./aplikasi-controller.ts";
 import { lingkupPelatihan, poolOperasional } from './pelatihan-context.ts';
 
 /**
@@ -58,7 +58,7 @@ export function buatApp(
     app.disable("x-powered-by");
 
     // Penanda server yang melayani (utama/kembar) untuk diagnosis; tanpa rahasia.
-    const idServer = (process.env.SERVER_ID ?? "").trim().slice(0, 40);
+    const idServer = konfigurasi.serverId;
     if (idServer) {
         app.use((_req, res, next) => {
             res.set("X-Simpatik-Server", idServer);
@@ -97,10 +97,12 @@ export function buatApp(
     app.use(sesiMiddleware(authPool));
 
     // HTML tablet dibundel sebagai file lokal WebView sehingga origin-nya
-    // `null`. Hanya API v1 bertoken yang dibuka untuk origin tersebut.
+    // `null`. Origin tambahan dapat diizinkan eksplisit via CORS_ALLOWED_ORIGINS.
+    const originDiizinkan = new Set(konfigurasi.corsAllowedOrigins);
     app.use("/api/v1", (req, res, next) => {
-        if (req.headers.origin === "null") {
-            res.set("Access-Control-Allow-Origin", "null");
+        const origin = req.headers.origin;
+        if (origin === "null" || (typeof origin === "string" && originDiizinkan.has(origin))) {
+            res.set("Access-Control-Allow-Origin", origin);
             res.set("Vary", "Origin");
             res.set(
                 "Access-Control-Allow-Headers",
@@ -108,8 +110,11 @@ export function buatApp(
             );
             res.set(
                 "Access-Control-Allow-Methods",
-                "GET, POST, PATCH, OPTIONS",
+                "GET, POST, PUT, PATCH, OPTIONS",
             );
+            if (origin !== "null") {
+                res.set("Access-Control-Allow-Credentials", "true");
+            }
         }
 
         if (req.method === "OPTIONS") {
@@ -157,8 +162,76 @@ export function buatApp(
         }
     });
 
+    // Metadata publik konfigurasi REST API agar domain baru/integrator
+    // dapat menemukan base URL dan daftar endpoint tanpa menebak. Tidak memuat rahasia.
+    const serverPublik = daftarServerPublik(
+        konfigurasi.publicBaseUrl
+            ? { ...process.env, PUBLIC_BASE_URL: konfigurasi.publicBaseUrl }
+            : process.env,
+    );
+    app.get("/api/v1/info", (req, res) => {
+        res.set("Cache-Control", "no-store");
+        const baseUrl = deteksiBaseUrl(req, konfigurasi);
+        const serverFailover =
+            serverPublik.length > 0
+                ? serverPublik
+                : baseUrl.startsWith("https://")
+                  ? [`${baseUrl}/api/v1`]
+                  : [];
+
+        res.json({
+            aplikasi: "SIMPATIK Posyandu",
+            versiApi: "v1",
+            serverId: konfigurasi.serverId,
+            baseUrl,
+            apiBaseUrl: `${baseUrl}/api/v1`,
+            authBaseUrl: `${baseUrl}/api`,
+            mode: {
+                produksi: konfigurasi.produksi,
+                pelatihanAktif: konfigurasi.pelatihanAktif,
+            },
+            serverFailover,
+            endpoints: {
+                kesehatan: "/api/v1/kesehatan",
+                info: "/api/v1/info",
+                masukWeb: "/api/masuk",
+                masukAplikasi: "/api/v1/masuk",
+                keluarWeb: "/api/keluar",
+                keluarAplikasi: "/api/v1/keluar",
+                sesiAktif: "/api/saya",
+                pengguna: "/api/pengguna",
+                sop: "/api/sop",
+                aplikasiServer: "/api/v1/aplikasi/server",
+                aplikasiVersi: "/api/v1/aplikasi/versi",
+                perangkatTerhubung: "/api/v1/perangkat-terhubung",
+                heartbeat: "/api/v1/heartbeat",
+                clusterContext: "/api/v1/cluster-context",
+                sinkronisasi: "/api/v1/sinkronisasi",
+                anak: "/api/v1/anak",
+                pengukuran: "/api/v1/pengukuran",
+                antrean: "/api/v1/antrean",
+                antreanKms: "/api/v1/antrean-kms",
+                panggilanKms: "/api/v1/panggilan-kms",
+                sasaran: "/api/v1/sasaran",
+                laporan: "/api/v1/laporan",
+                laporanMejaKms: "/api/v1/laporan/meja-kms",
+                laporanTumbuhKembang: "/api/v1/laporan/tumbuh-kembang",
+                laporanUnduh: "/api/v1/laporan/unduh",
+                laporanF1Unduh: "/api/v1/laporan/f1/unduh",
+                laporanSasaranUnduh: "/api/v1/laporan/sasaran/unduh",
+                beranda: "/api/v1/beranda",
+                periode: "/api/v1/periode",
+                lembar: "/api/v1/lembar",
+                konfirmasiWhatsapp: "/api/v1/konfirmasi-whatsapp",
+                ikutLaporan: "/api/v1/ikut-laporan",
+                pelatihanStatus: "/api/v1/pelatihan/status",
+                pelatihan: "/api/v1/pelatihan",
+            },
+        });
+    });
+
     // Pembaruan APK tidak memakai database; dipasang sebelum lingkup pelatihan.
-    app.use("/api/v1", ruteAplikasi());
+    app.use("/api/v1", ruteAplikasi(undefined, serverPublik));
 
     app.use('/api/sop', ruteSop());
     app.use('/api',lingkupPelatihan(authPool));

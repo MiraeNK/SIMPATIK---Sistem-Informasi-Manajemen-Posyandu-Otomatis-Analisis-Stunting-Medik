@@ -9,21 +9,37 @@ import { bacaManifest, folderRilis, POLA_BERKAS, terbitkanRilis } from "../servi
  * (hanya-baca) agar tablet yang belum masuk tetap dapat diperbarui.
  */
 /**
- * Alamat publik semua server (utama + kembar) dari env SERVER_PUBLIK, dipisah koma.
+ * Alamat publik semua server (utama + kembar) dari env PUBLIC_BASE_URL dan SERVER_PUBLIK.
+ * PUBLIC_BASE_URL (origin HTTPS) otomatis diturunkan menjadi `${PUBLIC_BASE_URL}/api/v1`.
  * Aplikasi menyimpan daftar ini agar tetap tersambung bila satu alamat berubah atau mati.
  */
 export function daftarServerPublik(env: NodeJS.ProcessEnv = process.env): string[] {
-    return [...new Set((env.SERVER_PUBLIK ?? "").split(",")
+    const dariBase: string[] = [];
+    const base = (env.PUBLIC_BASE_URL ?? "").trim().replace(/\/+$/, "");
+    if (/^https:\/\/[^/\s]+$/.test(base)) {
+        dariBase.push(`${base}/api/v1`);
+    }
+    const dariDaftar = (env.SERVER_PUBLIK ?? "").split(",")
         .map(alamat => alamat.trim().replace(/\/+$/, ""))
-        .filter(alamat => /^https:\/\/[^/\s]+\/api\/v1$/.test(alamat)))].slice(0, 10);
+        .filter(alamat => /^https:\/\/[^/\s]+\/api\/v1$/.test(alamat));
+    return [...new Set([...dariBase, ...dariDaftar])].slice(0, 10);
 }
 
 export function ruteAplikasi(folder = folderRilis(), server = daftarServerPublik()): Router {
     const rute = Router();
 
-    rute.get("/aplikasi/server", (_req, res) => {
+    rute.get("/aplikasi/server", (req, res) => {
         res.set("Cache-Control", "no-store");
-        res.json({ server });
+        if (server.length > 0) {
+            res.json({ server });
+            return;
+        }
+        const host = (req.host ?? req.get("host") ?? "").trim();
+        if (req.secure && host !== "" && /^[^/\s]+$/.test(host)) {
+            res.json({ server: [`https://${host}/api/v1`] });
+            return;
+        }
+        res.json({ server: [] });
     });
 
     rute.get("/aplikasi/versi", async (_req, res, next) => {

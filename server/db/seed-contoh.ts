@@ -118,9 +118,10 @@ async function jalankan(): Promise<void> {
 
             // Hash per akun, bukan satu hash dipakai bersama: garamnya harus
             // berbeda, kalau tidak kesamaan kata sandi terbaca dari hash-nya.
-            await klien.query(
+            const { rows: baru } = await klien.query<{ id: number }>(
                 `INSERT INTO pengguna (nama, username, kata_sandi_hash, peran, wilayah_rt_id, aktif)
-                 VALUES ($1, $2, $3, $4, $5, $6)`,
+                 VALUES ($1, $2, $3, $4, $5, $6)
+                 RETURNING id`,
                 [
                     akun.nama,
                     akun.username,
@@ -129,6 +130,12 @@ async function jalankan(): Promise<void> {
                     akun.rt === null ? null : (idRt.get(akun.rt) ?? null),
                     akun.aktif,
                 ],
+            );
+            await klien.query(
+                `INSERT INTO pengguna_posyandu (pengguna_id, posyandu_id)
+                 VALUES ($1, $2)
+                 ON CONFLICT (pengguna_id, posyandu_id) DO NOTHING`,
+                [baru[0].id, posyanduId],
             );
             dibuat.push(akun);
         }

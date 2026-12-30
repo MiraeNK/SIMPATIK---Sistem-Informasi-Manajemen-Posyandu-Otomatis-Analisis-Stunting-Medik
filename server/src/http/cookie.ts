@@ -15,33 +15,43 @@ import { UMUR_PERANGKAT_MS } from './batas-masuk.ts';
 export const NAMA_COOKIE_SESI = 'sesi';
 export const NAMA_COOKIE_PERANGKAT = 'perangkat';
 
-function opsi(): CookieOptions {
+function opsi(permintaanAman?: boolean): CookieOptions {
+    const mode = (process.env.COOKIE_SECURE ?? '').trim().toLowerCase();
+    const secure =
+        mode === 'true'
+            ? true
+            : mode === 'false'
+              ? false
+              : mode === 'auto'
+                ? Boolean(permintaanAman)
+                : process.env.NODE_ENV === 'production';
+
     return {
         httpOnly: true,
         // `lax`, bukan `strict`: `strict` membuat sesi tidak terbawa saat
         // pengguna tiba dari tautan luar, dan Portal tidak punya aksi berbahaya
         // yang dapat dipicu lintas situs lewat navigasi biasa.
         sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        secure,
         path: '/',
     };
 }
 
-export function pasangCookieSesi(res: Response, token: string): void {
-    res.cookie(NAMA_COOKIE_SESI, token, { ...opsi(), maxAge: UMUR_SESI_MS });
+export function pasangCookieSesi(res: Response, token: string, permintaanAman?: boolean): void {
+    res.cookie(NAMA_COOKIE_SESI, token, { ...opsi(permintaanAman), maxAge: UMUR_SESI_MS });
 }
 
-export function hapusCookieSesi(res: Response): void {
-    res.clearCookie(NAMA_COOKIE_SESI, opsi());
+export function hapusCookieSesi(res: Response, permintaanAman?: boolean): void {
+    res.clearCookie(NAMA_COOKIE_SESI, opsi(permintaanAman));
 }
 
 /**
  * ID acak penanda perangkat yang pernah berhasil masuk (lihat batas-masuk.ts).
  * Bukan sesi: tidak memberi akses apa pun, jadi tidak dihapus saat keluar.
  */
-export function pasangCookiePerangkat(res: Response, id: string): void {
+export function pasangCookiePerangkat(res: Response, id: string, permintaanAman?: boolean): void {
     res.cookie(NAMA_COOKIE_PERANGKAT, id, {
-        ...opsi(),
+        ...opsi(permintaanAman),
         sameSite: 'strict',
         path: '/api/masuk',
         maxAge: UMUR_PERANGKAT_MS,

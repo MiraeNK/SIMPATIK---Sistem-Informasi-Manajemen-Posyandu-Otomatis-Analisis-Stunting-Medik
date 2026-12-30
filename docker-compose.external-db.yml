@@ -1,0 +1,12 @@
+# Override untuk memakai PostgreSQL eksternal (managed Postgres / Supabase / server DB terpisah).
+# Pastikan DATABASE_URL diisi lengkap di .env.
+#
+# Cara pakai:
+#   docker compose -f docker-compose.yml -f docker-compose.external-db.yml up -d --build
+
+services:
+  db:
+    profiles: ["bundled-db-disabled"]
+
+  app:
+    depends_on: !reset {}

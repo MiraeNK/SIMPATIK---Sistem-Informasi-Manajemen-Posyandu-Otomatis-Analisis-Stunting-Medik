@@ -1,12 +1,14 @@
 [Unit]
-Description=Cloudflare Quick Tunnel publik untuk SIMPATIK
+Description=Cloudflare Tunnel publik untuk SIMPATIK
 Wants=network-online.target simpatik.service
 After=network-online.target simpatik.service
 
+# Template systemd untuk pemasangan non-Docker (Quick Tunnel).
+# Untuk domain permanen, disarankan memakai Named Tunnel via docker-compose.yml (--profile tunnel).
 [Service]
 Type=simple
-User=hafizh
-Group=hafizh
+User=simpatik
+Group=simpatik
 ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:4321 --metrics 127.0.0.1:49312
 Restart=on-failure
 RestartSec=10

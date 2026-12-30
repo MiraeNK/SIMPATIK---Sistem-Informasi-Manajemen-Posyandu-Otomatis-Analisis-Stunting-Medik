@@ -67,11 +67,13 @@ async function jalankan(): Promise<void> {
     }
 
     const pool = dapatkanPool();
+    const superAdmin = process.env.SUPER_ADMIN === '1' || process.env.SUPER_ADMIN === 'true';
     let wilayahRtId: number | null = null;
+    let posyanduId: number | null = null;
 
     if (rt !== undefined) {
-        const { rows } = await pool.query<{ id: number }>(
-            'SELECT id FROM wilayah_rt WHERE rt = $1 ORDER BY id LIMIT 1',
+        const { rows } = await pool.query<{ id: number; posyandu_id: number }>(
+            'SELECT id, posyandu_id FROM wilayah_rt WHERE rt = $1 ORDER BY id LIMIT 1',
             [rt],
         );
 
@@ -80,6 +82,15 @@ async function jalankan(): Promise<void> {
         }
 
         wilayahRtId = rows[0].id;
+        posyanduId = rows[0].posyandu_id;
+    } else if (!superAdmin) {
+        const { rows } = await pool.query<{ id: number }>(
+            "SELECT id FROM posyandu ORDER BY (slug = 'posyandu-tulip') DESC, id LIMIT 1",
+        );
+        if (rows.length === 0) {
+            keluarDenganPesan('Belum ada data posyandu. Jalankan npm run bootstrap terlebih dahulu.');
+        }
+        posyanduId = rows[0].id;
     }
 
     // Nama pengguna yang sudah dipakai melanggar unique index dan, tanpa penanganan
@@ -102,16 +113,26 @@ async function jalankan(): Promise<void> {
     // ada pengguna yang masuk di baris perintah, jadi pelakunya tanpa nama.
     const id = await dalamTransaksi(pool, { pengguna: null, sumber: 'cli' }, async (klien) => {
         const { rows } = await klien.query<{ id: number }>(
-            `INSERT INTO pengguna (nama, username, kata_sandi_hash, peran, wilayah_rt_id)
-             VALUES ($1, $2, $3, $4, $5)
+            `INSERT INTO pengguna (nama, username, kata_sandi_hash, peran, wilayah_rt_id, super_admin)
+             VALUES ($1, $2, $3, $4, $5, $6)
              RETURNING id`,
-            [nama, username, await hashKataSandi(sandi), peran, wilayahRtId],
+            [nama, username, await hashKataSandi(sandi), peran, wilayahRtId, superAdmin],
         );
+        const penggunaId = rows[0].id;
 
-        return rows[0].id;
+        if (!superAdmin && posyanduId !== null) {
+            await klien.query(
+                `INSERT INTO pengguna_posyandu (pengguna_id, posyandu_id)
+                 VALUES ($1, $2)
+                 ON CONFLICT (pengguna_id, posyandu_id) DO NOTHING`,
+                [penggunaId, posyanduId],
+            );
+        }
+
+        return penggunaId;
     });
 
-    console.log(`Pengguna #${id} dibuat: ${nama} (${username}) sebagai ${peran}.`);
+    console.log(`Pengguna #${id} dibuat: ${nama} (${username}) sebagai ${peran}${superAdmin ? ' (superadmin)' : ''}.`);
 }
 
 try {

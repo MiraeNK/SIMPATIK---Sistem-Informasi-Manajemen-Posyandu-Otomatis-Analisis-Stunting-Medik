@@ -1,0 +1,13 @@
+# Reverse proxy HTTPS otomatis (opsional: docker compose --profile caddy up -d --build)
+# Setel PUBLIC_DOMAIN di .env, mis. simpatik.kampus.ac.id
+{$PUBLIC_DOMAIN:localhost} {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy app:4321
+}

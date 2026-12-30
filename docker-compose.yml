@@ -1,0 +1,105 @@
+# Docker Compose SIMPATIK Posyandu — satu pintu untuk PostgreSQL + Migrasi + REST API + Web Portal.
+#
+# Cara pakai cepat:
+#   cp .env.example .env
+#   # edit .env (minimal POSTGRES_PASSWORD, LEMBAR_RAHASIA, BOOTSTRAP_ADMIN_*)
+#   docker compose up -d --build
+#
+# Profil opsional:
+#   HTTPS otomatis (Caddy):   docker compose --profile caddy up -d --build
+#   Cloudflare Named Tunnel:  docker compose --profile tunnel up -d --build
+#   Database eksternal:       docker compose -f docker-compose.yml -f docker-compose.external-db.yml up -d --build
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-posyandu}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-posyandu_ganti_ini}
+      POSTGRES_DB: ${POSTGRES_DB:-simpatik}
+    volumes:
+      - simpatik_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-posyandu} -d $${POSTGRES_DB:-simpatik}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      args:
+        VITE_ALAMAT_PUBLIK: ${VITE_ALAMAT_PUBLIK:-}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${APP_BIND_HOST:-0.0.0.0}:${APP_PORT:-4321}:4321"
+    environment:
+      NODE_ENV: production
+      HOST: "0.0.0.0"
+      PORT: "4321"
+      WEB_DIST: /app/client/dist
+      RILIS_APK_DIR: /data/rilis-apk
+      DATABASE_URL: ${DATABASE_URL:-postgres://${POSTGRES_USER:-posyandu}:${POSTGRES_PASSWORD:-posyandu_ganti_ini}@db:5432/${POSTGRES_DB:-simpatik}}
+      DB_POOL_MAX: ${DB_POOL_MAX:-10}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+      COOKIE_SECURE: ${COOKIE_SECURE:-auto}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
+      SERVER_PUBLIK: ${SERVER_PUBLIK:-}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+      SERVER_ID: ${SERVER_ID:-utama}
+      LEMBAR_RAHASIA: ${LEMBAR_RAHASIA:-}
+      PELATIHAN_AKTIF: ${PELATIHAN_AKTIF:-0}
+      AUTO_MIGRATE: ${AUTO_MIGRATE:-true}
+      AUTO_SEED_LMS: ${AUTO_SEED_LMS:-true}
+      BOOTSTRAP_POSYANDU_SLUG: ${BOOTSTRAP_POSYANDU_SLUG:-posyandu-tulip}
+      BOOTSTRAP_POSYANDU_NAMA: ${BOOTSTRAP_POSYANDU_NAMA:-Posyandu Tulip}
+      BOOTSTRAP_POSYANDU_RW: ${BOOTSTRAP_POSYANDU_RW:-18}
+      BOOTSTRAP_POSYANDU_KELURAHAN: ${BOOTSTRAP_POSYANDU_KELURAHAN:-Citeureup}
+      BOOTSTRAP_RT_LIST: ${BOOTSTRAP_RT_LIST:-01,02,03,04,05,06,07}
+      BOOTSTRAP_ADMIN_NAMA: ${BOOTSTRAP_ADMIN_NAMA:-Administrator SIMPATIK}
+      BOOTSTRAP_ADMIN_USERNAME: ${BOOTSTRAP_ADMIN_USERNAME:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      BOOTSTRAP_ADMIN_SUPER: ${BOOTSTRAP_ADMIN_SUPER:-true}
+      BOOTSTRAP_ADMIN_BIND_POSYANDU: ${BOOTSTRAP_ADMIN_BIND_POSYANDU:-false}
+    volumes:
+      - simpatik_apk_rilis:/data/rilis-apk
+
+  # Opsional: Reverse Proxy + SSL Let's Encrypt otomatis.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["caddy"]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-localhost}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - simpatik_caddy_data:/data
+      - simpatik_caddy_config:/config
+
+  # Opsional: Cloudflare Named Tunnel (tidak perlu buka port router).
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+
+volumes:
+  simpatik_pgdata:
+  simpatik_apk_rilis:
+  simpatik_caddy_data:
+  simpatik_caddy_config:

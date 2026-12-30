@@ -96,10 +96,10 @@ function ruteMasuk(pool: Pool, web: boolean): RequestHandler {
                     return;
                 }
 
-                pasangCookieSesi(res, hasil.token);
+                pasangCookieSesi(res, hasil.token, req.secure);
 
                 if (id !== null) {
-                    pasangCookiePerangkat(res, id);
+                    pasangCookiePerangkat(res, id, req.secure);
                 }
 
                 res.json({ pengguna: hasil.pengguna });
@@ -165,7 +165,7 @@ export function ruteAuth(pool: Pool): Router {
 
         // Cookie selalu dihapus, bahkan bila sesinya sudah tidak ada. Keluar
         // yang gagal karena "sudah keluar" hanya membingungkan.
-        hapusCookieSesi(res);
+        hapusCookieSesi(res, req.secure);
 
         if (token === null || token === '') {
             res.status(204).end();
